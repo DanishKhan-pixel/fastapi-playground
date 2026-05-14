@@ -1,4 +1,6 @@
-from fastapi import FastAPI, HTTPException
+from unicodedata import name
+
+from fastapi import FastAPI, HTTPException, Request
 from typing import Optional
 from mockdata import products
 
@@ -18,7 +20,7 @@ def information():
 def get_user(user_id: int):
     return {"user_id":user_id}
 
-
+# This endpoint demonstrates how to access query parameters using the function parameters
 @app.get("/search")
 def search(name: str):
     return {'name': name}
@@ -33,7 +35,7 @@ def get_product(
         "category": category,
         "limit": limit
     }
-
+# This endpoint demonstrates how to access path parameters using the function parameters
 @app.get("/productlist/{id}")
 def get_product(id: Optional[int]):
 
@@ -44,7 +46,7 @@ def get_product(id: Optional[int]):
     raise HTTPException(status_code=404, detail="Product not found")
 
 
-
+# This endpoint demonstrates how to access query parameters using the function parameters with default values
 @app.get("/producstlist")
 def get_productlist(id: Optional[int] = None):
 
@@ -58,3 +60,15 @@ def get_productlist(id: Optional[int] = None):
 
     # If no ID provided
     return products
+
+
+
+# This endpoint demonstrates how to access query parameters using the Request object
+
+@app.get("/user")
+def user(request: Request):
+    query_params = request.query_params
+    print(query_params)
+    return {
+        "user": f"my name is {query_params.get('name')} and i'm a software developer {query_params.get('age')} years old"
+    }
